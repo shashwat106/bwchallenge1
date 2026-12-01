@@ -238,7 +238,7 @@ function integrationsSection(ctx) {
       inputs.push(`| ${code(m[1])} | ${clean(desc)} | ${def !== undefined && def !== '' ? code(def) : ''} |`);
     }
     parts.push(
-      `**GitHub Action** — add a workflow such as \`.github/workflows/readme.yml\`:\n\n\`\`\`yaml\non:\n  push:\n    branches: [main]\n    paths-ignore: [README.md]\npermissions:\n  contents: write\njobs:\n  readme:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: ${clean(slug)}@main\n\`\`\``,
+      `**GitHub Action** — add a workflow such as \`.github/workflows/readme.yml\`:\n\n\`\`\`yaml\non:\n  push:\n    branches: [main]\n    paths-ignore: [README.md]\npermissions:\n  contents: write\njobs:\n  readme:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v5\n      - uses: ${clean(slug)}@main\n\`\`\``,
     );
     if (inputs.length) parts.push(`| Input | Description | Default |\n| --- | --- | --- |\n${inputs.join('\n')}`);
   }
