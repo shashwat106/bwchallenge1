@@ -1,0 +1,21 @@
+{
+  "name": "whackiest-kit",
+  "version": "0.1.0",
+  "description": "Commit classification hooks and a project-aware README generator, using the wHACKiest commit convention.",
+  "license": "MIT",
+  "bin": {
+    "whackiest": "bin/whackiest.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "action",
+    "action.yml"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  }
+}
