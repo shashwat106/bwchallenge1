@@ -31,13 +31,13 @@ What it has to do:
 Run it without installing:
 
 ```sh
-npx whackiest-kit --help
+npx github:shashwat106/bwchallenge1 --help
 ```
 
 Or install it globally:
 
 ```sh
-npm install -g whackiest-kit
+npm install -g github:shashwat106/bwchallenge1
 whackiest --help
 ```
 <!-- whackiest:end installation -->
@@ -72,7 +72,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: OWNER/REPO@main
+      - uses: shashwat106/bwchallenge1@main
 ```
 
 | Input | Description | Default |
@@ -88,7 +88,7 @@ jobs:
 
 ```yaml
 repos:
-  - repo: https://github.com/OWNER/REPO
+  - repo: https://github.com/shashwat106/bwchallenge1
     rev: main
     hooks:
       - id: whackiest-suggest
