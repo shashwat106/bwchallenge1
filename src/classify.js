@@ -34,7 +34,7 @@ const isUi = (p) =>
   /(^|\/)(components?|ui|views?|screens?|pages|layouts?|widgets?)\//.test(p);
 const isMl = (p) =>
   /\.(ipynb|pt|pth|onnx|gguf|h5|keras|pkl|joblib|safetensors|tflite|mlmodel)$/.test(p) ||
-  /(^|\/)(ml|ai|llm|nlp|models|training|inference|prompts?|embeddings?|datasets?|notebooks?)\//.test(p) ||
+  /(^|\/)(ml|ai|llm|nlp|models|training|inference|prompts?|embeddings?|datasets?|notebooks?|taggers?|classifiers?|recommend(er|ations?)?|vision)\//.test(p) ||
   /(^|[/_-])(train|training|predict|inference|prompt|embedding|classifier|tokeni[sz]er|finetune|fine_tune)[^/]*\.[a-z]+$/.test(p);
 const isExperiment = (p) =>
   /(^|\/)(experiments?|sandbox|playground|prototypes?|poc|spikes?|scratch|labs?)\//.test(p) ||
@@ -78,6 +78,7 @@ function countLines(lines, re, max = 8) {
 function fileKind(p) {
   const n = norm(p);
   if (LOCKFILE.test(n)) return 'lockfile';
+  if (/\.(md|mdx|rst|adoc)$/.test(n)) return 'doc'; // a Markdown spec under specs/ is a document, not a test
   if (isTest(n)) return 'test';
   if (isDoc(n)) return 'doc';
   if (isExperiment(n)) return 'experiment';
@@ -106,14 +107,14 @@ function scoreFile(f, { withCode = false } = {}) {
   const addedComments = added.filter(isComment);
 
   if (kind === 'lockfile') return { scores, reasons, kind };
-  // Docs and tests that come with code changes support that change; they count for less.
-  const side = withCode ? 0.6 : 1;
+  // Tests and docs that come with code changes verify or explain that change; the code says what the
+  // commit is. (Test-first work often writes as many test lines as code lines, so tests drop the most.)
   if (kind === 'test') {
-    add('checkpoint', 3 * w * side, withCode ? 'test file (alongside code)' : 'test file');
+    add('checkpoint', 3 * w * (withCode ? 0.3 : 1), withCode ? 'test file (alongside code)' : 'test file');
     return { scores, reasons, kind };
   }
   if (kind === 'doc') {
-    add('scribble', 3 * w * side, withCode ? 'documentation file (alongside code)' : 'documentation file');
+    add('scribble', 3 * w * (withCode ? 0.5 : 1), withCode ? 'documentation file (alongside code)' : 'documentation file');
     return { scores, reasons, kind };
   }
   if (kind === 'experiment') {
@@ -193,6 +194,7 @@ function subjectOfPath(p) {
     .replace(/_test$/, '');
   if (/^readme$/i.test(stem)) return 'readme';
   for (let i = parts.length - 2; STEM_SKIP.has(stem.toLowerCase()) && i >= 0; i--) stem = parts[i];
+  stem = stem.replace(/^[([{+]+|[)\]}]+$/g, ''); // route groups like (tabs), [id], +layout
   return humanize(stem) || humanize(parts[parts.length - 1]);
 }
 
@@ -273,7 +275,8 @@ function classify(changes) {
   }
   const sum = ranked.reduce((s, r) => s + r.score, 0);
   const top = ranked[0];
-  const mixed = ranked.slice(1).filter((r) => r.score >= MIXED * top.score);
+  // Tests that come with code are part of that change, never a reason to split the commit.
+  const mixed = ranked.slice(1).filter((r) => r.score >= MIXED * top.score && !(withCode && r.prefix === 'checkpoint'));
   const filesFor = (prefix) =>
     scored
       .filter((s) => (s.scores[prefix] ?? 0) > 0)

@@ -1,0 +1,14 @@
+- id: whackiest-suggest
+  name: wHACKiest commit message suggestion
+  description: Classifies the staged changes and writes a suggested commit message.
+  entry: whackiest hook prepare-commit-msg
+  language: node
+  stages: [prepare-commit-msg]
+  always_run: true
+- id: whackiest-check
+  name: wHACKiest commit message check
+  description: Rejects commit messages that do not follow the wHACKiest convention.
+  entry: whackiest hook commit-msg
+  language: node
+  stages: [commit-msg]
+  always_run: true

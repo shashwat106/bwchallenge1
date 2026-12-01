@@ -1,0 +1,17 @@
+# Keeps this repository's README in step with its code, using the Action defined in action.yml.
+name: README
+on:
+  push:
+    branches: [main]
+    paths-ignore: [README.md]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          problem-statement: PROBLEM.md

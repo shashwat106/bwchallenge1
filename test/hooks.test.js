@@ -81,12 +81,22 @@ test('a mixed commit names the other kinds of change in the body', () => {
   const r = repo();
   install({ cwd: r.dir });
   r.write('src/export.ts', 'export function exportJournal(store) {\n  const rows = store.list();\n  return rows.map(String).join("\\n");\n}\n');
-  r.write('src/export.test.ts', "test('exports', () => {\n  expect(exportJournal({ list: () => [] })).toBe('');\n});\n");
+  r.write('src/styles/theme.css', '.card { padding: 16px; border-radius: 12px; color: #333; }\n.title { font-size: 20px; margin: 0 0 8px; }\n');
   r.run(['add', '.']);
   r.run(['commit', '-q'], { GIT_EDITOR: 'true' });
-  const msg = r.lastMessage();
-  assert.match(msg, /^whack: add export journal/);
-  assert.match(msg, /Also checkpoint: add tests for export/);
+  const [head, , also] = r.lastMessage().split('\n');
+  // Either kind may lead; the other must be named in the body.
+  assert.deepEqual([head, also.replace(/^Also /, '')].sort(), ['polish: improve theme styling', 'whack: add export journal']);
+});
+
+test('a feature with its own tests is one feature, not a mixed commit', () => {
+  const r = repo();
+  install({ cwd: r.dir });
+  r.write('src/export.ts', 'export function exportJournal(store) {\n  return store.list().join("\\n");\n}\n');
+  r.write('src/export.test.ts', "test('exports', () => {\n  expect(exportJournal({ list: () => ['a', 'b'] })).toBe('a\\nb');\n  expect(exportJournal({ list: () => [] })).toBe('');\n});\n");
+  r.run(['add', '.']);
+  r.run(['commit', '-q'], { GIT_EDITOR: 'true' });
+  assert.equal(r.lastMessage(), 'whack: add export journal');
 });
 
 test('commit-msg rejects a message that breaks the convention', () => {
